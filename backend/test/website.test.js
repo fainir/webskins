@@ -25,6 +25,15 @@ test('owned website assets and analytics configuration preserve API and extensio
     for (const asset of ['/analytics.js', '/analytics.css', '/website.css']) assert.equal((await fetch(base + asset)).status, 200);
     const homepage = 'https://webskins-api-production.up.railway.app/';
     assert.ok(html.includes('<link rel="canonical" href="' + homepage + '">'));
+    const robots = await fetch(base + '/robots.txt');
+    assert.equal(robots.status, 200);
+    assert.match(robots.headers.get('content-type'), /^text\/plain(?:;|$)/);
+    assert.equal(await robots.text(), 'User-agent: *\nAllow: /\n\nSitemap: ' + homepage + 'sitemap.xml\n');
+    const sitemap = await fetch(base + '/sitemap.xml');
+    assert.equal(sitemap.status, 200);
+    assert.match(sitemap.headers.get('content-type'), /^(?:application|text)\/xml(?:;|$)/);
+    const sitemapUrls = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+    assert.deepEqual(sitemapUrls, [homepage]);
     const imageTag = html.match(/<meta property="og:image" content="([^"]+)">/);
     assert.ok(imageTag, 'the public page declares a share image');
     assert.equal(imageTag[1], homepage + 'share-preview.png');
