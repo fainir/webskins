@@ -23,6 +23,16 @@ test('owned website assets and analytics configuration preserve API and extensio
     assert.match(html, /src="\/analytics.js"/);
     assert.match(html, /adds no tracking to your installed extension/);
     for (const asset of ['/analytics.js', '/analytics.css', '/website.css']) assert.equal((await fetch(base + asset)).status, 200);
+    const homepage = 'https://webskins-api-production.up.railway.app/';
+    assert.ok(html.includes('<link rel="canonical" href="' + homepage + '">'));
+    const imageTag = html.match(/<meta property="og:image" content="([^"]+)">/);
+    assert.ok(imageTag, 'the public page declares a share image');
+    assert.equal(imageTag[1], homepage + 'share-preview.png');
+    const preview = await fetch(base + new URL(imageTag[1]).pathname);
+    assert.equal(preview.status, 200);
+    assert.equal(preview.headers.get('content-type'), 'image/png');
+    const bytes = Buffer.from(await preview.arrayBuffer());
+    assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
     const config = await fetch(base + '/analytics-config.json');
     assert.equal(config.headers.get('cache-control'), 'no-store');
     assert.deepEqual(await config.json(), {gaId: 'G-SYNTHETIC01', mixpanelToken: 'a'.repeat(32), betterloopKey: 'bl_synthetic_public_write'});
