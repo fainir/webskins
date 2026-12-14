@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import test from 'node:test';
 import os from 'node:os';
 import path from 'node:path';
@@ -34,6 +35,13 @@ test('owned website assets and analytics configuration preserve API and extensio
     assert.match(sitemap.headers.get('content-type'), /^(?:application|text)\/xml(?:;|$)/);
     const sitemapUrls = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
     assert.deepEqual(sitemapUrls, [homepage]);
+    const verification = await fetch(base + '/google3bba36e3f96163a7.html', {redirect: 'manual'});
+    assert.equal(verification.status, 200);
+    assert.match(verification.headers.get('content-type'), /^text\/html(?:;|$)/);
+    const verificationBytes = Buffer.from(await verification.arrayBuffer());
+    assert.equal(verificationBytes.length, 53);
+    assert.equal(createHash('sha256').update(verificationBytes).digest('hex'), '70cf0277e3e62b8293fd52ff0963756d940e7d9d5de05c02a76407da2355c6fb');
+    assert.equal((await fetch(base + '/google-unlisted-proof.html')).status, 404);
     const imageTag = html.match(/<meta property="og:image" content="([^"]+)">/);
     assert.ok(imageTag, 'the public page declares a share image');
     assert.equal(imageTag[1], homepage + 'share-preview.png');
