@@ -10,8 +10,16 @@ const {prisma} = await import('../backend/src/routes/skins.js');
 const server = createApp().listen(0, '127.0.0.1');
 await new Promise(resolve => server.once('listening', resolve));
 const origin = 'http://127.0.0.1:' + server.address().port;
+const target = process.argv[2] || '/';
 try {
-  const child = spawn(process.execPath, ['qa/check-website-analytics.mjs', 'backend/public', '/', 'store_opened'], {env: {HOME: process.env.HOME, PATH: process.env.PATH, NODE_ENV: 'test', ANALYTICS_ORIGIN: origin}, stdio: 'inherit'});
+  const child = spawn(process.execPath, ['qa/check-website-analytics.mjs', 'backend/public', target, 'store_opened'], {
+    env: {
+      HOME: process.env.HOME, PATH: process.env.PATH, NODE_ENV: 'test', ANALYTICS_ORIGIN: origin,
+      ANALYTICS_SHOTS: process.env.ANALYTICS_SHOTS, PLAYWRIGHT_MODULE: process.env.PLAYWRIGHT_MODULE,
+      PLAYWRIGHT_CHANNEL: process.env.PLAYWRIGHT_CHANNEL,
+    },
+    stdio: 'inherit',
+  });
   assert.equal(await new Promise(resolve => child.once('exit', resolve)), 0);
 } finally {
   await new Promise(resolve => server.close(resolve)); await prisma.$disconnect();

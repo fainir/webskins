@@ -5,10 +5,11 @@ import http from 'node:http';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { chromium } = require('/Users/nirfeinstein/Documents/shelf/node_modules/playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || '/Users/nirfeinstein/Documents/shelf/node_modules/playwright');
 const publicDir = path.resolve(process.argv[2] || 'backend/public');
 const target = process.argv[3] || '/';
 const eventName = process.argv[4] || 'store_opened';
+const shots = process.env.ANALYTICS_SHOTS || 'qa/analytics';
 const config = { gaId: 'G-SYNTHETIC01', mixpanelToken: 'a'.repeat(32), betterloopKey: 'bl_synthetic_public_write' };
 const server = http.createServer(async (req, res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname;
@@ -22,7 +23,7 @@ const server = http.createServer(async (req, res) => {
 });
 if (!process.env.ANALYTICS_ORIGIN) await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const origin = process.env.ANALYTICS_ORIGIN || 'http://127.0.0.1:' + server.address().port;
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, channel: process.env.PLAYWRIGHT_CHANNEL });
 browser.on('disconnected', () => {});
 let checks = 0;
 const deadline = setTimeout(() => { void browser.close().finally(() => { if (server.listening) server.close(); process.exitCode = 1; }); }, 90000);
@@ -48,11 +49,16 @@ try {
     await page.getByRole('button', { name: 'Analytics choices' }).click();
     await page.locator('#portfolio-analytics-heading').waitFor();
     assert.equal(test.requests.length, 0, 'No vendors before opt-in'); checks++;
+    const mixpanelPageView = page.waitForResponse(response => new URL(response.url()).hostname === 'api.mixpanel.com');
     await page.getByRole('button', { name: 'Allow analytics', exact: true }).click();
-    await page.waitForFunction(() => window.__ga?.length && window.__bl?.some(x => x[0] === 'init'));
+    await mixpanelPageView;
+    await page.waitForFunction(expectedLocation => window.__ga?.some(([type, name, props]) => type === 'event' && name === 'page_view' && props.page_location === expectedLocation) && window.__bl?.some(x => x[0] === 'init'), origin + target);
     assert.equal(test.requests.filter(x => x.includes('gtag/js')).length, 1);
     assert.equal(test.requests.filter(x => new URL(x).pathname === '/sdk.js').length, 1);
-    assert.ok(test.posts.length); checks++;
+    assert.ok(test.posts.some(value => {
+      const {event, properties} = JSON.parse(value);
+      return event === 'Page View' && properties.path === target;
+    })); checks++;
     const values = JSON.stringify(await page.evaluate(() => ({ ga: window.__ga, bl: window.__bl }))) + test.posts.join('');
     assert.equal(/never-send|private-token/.test(values), false, 'Query/hash never enter analytics'); checks++;
     await page.evaluate(name => window.PortfolioAnalytics.track(name), eventName);
@@ -71,7 +77,7 @@ try {
     assert.equal(await page.evaluate(() => /(?:^|;\s*)(_ga|_fp_sid)=/.test(document.cookie)), false);
     assert.ok((await page.evaluate(() => window.__bl)).some(x => x[0] === 'stop' && x[1].discard === true)); checks++;
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-    await fs.mkdir('qa/analytics', { recursive: true }); await page.screenshot({ path: `qa/analytics/public-${width}.png` });
+    await fs.mkdir(shots, { recursive: true }); await page.screenshot({ path: path.join(shots, `public-${width}.png`) });
     await page.getByRole('button', { name: 'Close', exact: true }).click();
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'portfolio-analytics-open'); checks++;
     await page.reload(); await page.getByRole('button', { name: 'Analytics choices' }).waitFor();

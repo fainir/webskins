@@ -1,7 +1,7 @@
 // Optional website analytics. Only public, explicitly listed pages are measured.
 (() => {
   'use strict';
-  const APP = { name: "WebSkins website", key: "webskins.website.analytics.v1", paths: ["/"], events: ["store_opened", "privacy_opened"] };
+  const APP = { name: "WebSkins website", key: "webskins.website.analytics.v1", paths: ["/", "/reading-demo"], events: ["store_opened", "privacy_opened"] };
   if (window.PortfolioAnalytics || !APP.paths.includes(location.pathname)) return;
   const CONFIG_URL = '/analytics-config.json';
   const choiceEvent = APP.key + ':changed';
@@ -111,7 +111,8 @@
   }
   function mount() {
     const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/analytics.css'; document.head.appendChild(css);
-    const open = document.createElement('button'); open.id = 'portfolio-analytics-open'; open.type = 'button'; open.textContent = 'Analytics choices'; open.setAttribute('aria-haspopup', 'dialog'); document.body.appendChild(open);
+    const open = document.createElement('button'); open.id = 'portfolio-analytics-open'; open.type = 'button'; open.textContent = 'Analytics choices'; open.setAttribute('aria-haspopup', 'dialog');
+    (document.querySelector('[data-analytics-controls]') || document.body).appendChild(open);
     dialog = document.createElement('dialog'); dialog.id = 'portfolio-analytics-dialog'; dialog.setAttribute('aria-labelledby', 'portfolio-analytics-heading');
     dialog.innerHTML = '<h2 id="portfolio-analytics-heading">Optional website analytics</h2><p>With your permission, Google Analytics, Mixpanel and Betterloop receive basic page and usage events to help improve this website. Analytics may use a random device identifier and cookies. We do not send your name, email, form values, prompts, designs, private work or full links. Advertising features, session replay and text capture are off.</p><p data-analytics-status role="status"></p><div class="analytics-actions"><button type="button" data-analytics-off>Keep analytics off</button><button type="button" data-analytics-allow>Allow analytics</button><button type="button" data-analytics-close>Close</button></div>';
     document.body.appendChild(dialog); status = dialog.querySelector('[data-analytics-status]');
