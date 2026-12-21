@@ -44,7 +44,7 @@ Uninstalling the extension removes its local Chrome storage, including private p
 
 ## Optional public website analytics
 
-The public WebSkins landing page can load Google Analytics, Mixpanel and Betterloop only after you allow them in Analytics choices on that website. They remain off by default. If allowed, those services receive basic page and fixed button events, with random device identifiers or cookies. Query strings, fragments, form values, page captures, prompts, API keys and publication keys are not sent. Advertising features, text capture and session replay are disabled. Do Not Track and Global Privacy Control keep website analytics off; Analytics choices can withdraw a previous choice and clear this website's analytics identifiers. Website analytics are not added to the extension or the websites you browse. The separate privacy page and marketplace API do not load these trackers.
+The public WebSkins homepage and reading demo can load Google Analytics, Mixpanel and Betterloop only after you allow them in Analytics choices on that website. They remain off by default. If allowed, those services receive basic page and fixed button events, with random device identifiers or cookies. Query strings, fragments, form values, page captures, prompts, API keys and publication keys are not sent. Advertising features, text capture and session replay are disabled. Do Not Track and Global Privacy Control keep website analytics off; Analytics choices can withdraw a previous choice and clear this website's analytics identifiers. Website analytics are not added to the extension or the websites you browse. The separate privacy page and marketplace API do not load these trackers.
 
 ## Contact messages
 

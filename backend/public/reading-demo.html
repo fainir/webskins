@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Compare the same article with larger text, more line spacing and stronger contrast. See what a WebSkins reading style can change on one site in Chrome.">
+  <title>Larger text on one website in Chrome | WebSkins</title>
+  <link rel="canonical" href="https://webskins-api-production.up.railway.app/reading-demo">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://webskins-api-production.up.railway.app/reading-demo">
+  <meta property="og:title" content="Larger text on one website in Chrome | WebSkins">
+  <meta property="og:description" content="Read the same passage before and after a change to type size, line spacing and contrast.">
+  <link rel="stylesheet" href="/website.css">
+  <script defer src="/analytics.js"></script>
+</head>
+<body>
+  <main class="reading-demo">
+    <header class="reading-header" data-analytics-controls>
+      <p class="brand"><a href="/">WebSkins</a></p>
+    </header>
+    <h1>Make text bigger on one website in Chrome</h1>
+    <p class="lead">Read the same passage in two styles. The second uses larger type, more space between lines and darker text.</p>
+    <a class="reading-setup" href="#try-reading-style">Set up this reading style</a>
+    <div class="reading-comparison" role="group" aria-label="Two styles for the same article">
+      <section class="reading-sample reading-original" aria-labelledby="reading-original">
+        <h2 id="reading-original" class="reading-sample-label">Original style</h2>
+        <h3>Early at the market</h3>
+        <p>The bakery opens before the other stalls. By seven, the first loaves are stacked beside a tray of apricot pastries. Across the aisle, a grocer tips a crate of oranges onto the counter and rolls the bruised ones into a basket for juice.</p>
+        <p>On colder mornings, customers wrap both hands around paper cups while they wait. The line moves faster once the bread comes out of the oven.</p>
+      </section>
+      <section class="reading-sample reading-adjusted" aria-labelledby="reading-adjusted">
+        <h2 id="reading-adjusted" class="reading-sample-label">Reading style</h2>
+        <h3>Early at the market</h3>
+        <p>The bakery opens before the other stalls. By seven, the first loaves are stacked beside a tray of apricot pastries. Across the aisle, a grocer tips a crate of oranges onto the counter and rolls the bruised ones into a basket for juice.</p>
+        <p>On colder mornings, customers wrap both hands around paper cups while they wait. The line moves faster once the bread comes out of the oven.</p>
+      </section>
+    </div>
+    <section class="reading-instructions" aria-labelledby="try-reading-style">
+      <h2 id="try-reading-style" tabindex="-1">Try it on a site you read often</h2>
+      <ol>
+        <li>Install WebSkins on desktop Chrome and add your Anthropic API key in Settings.</li>
+        <li>Open an article. In WebSkins, ask for “larger text, more space between lines, and darker text on a light background.”</li>
+        <li>Choose <strong>Generate Skin</strong>. Preview the result and save it for the next time you visit that site.</li>
+      </ol>
+      <p><strong>The extension is free.</strong> Anthropic bills AI generation to your API account.</p>
+      <a class="primary" data-analytics-event="store_opened" href="https://chromewebstore.google.com/detail/webskins/fdjggaobnbpmajhobbcedeonbgmolala" target="_blank" rel="noopener noreferrer">Get WebSkins for Chrome</a>
+    </section>
+    <footer><a href="/">WebSkins home</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
+  </main>
+</body>
+</html>

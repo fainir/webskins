@@ -2,9 +2,13 @@
 
 WebSkins is a desktop Chrome extension that creates a custom look for a website from a text prompt. You can also share skins through the community marketplace.
 
+[Compare the same article in two reading styles](https://webskins-api-production.up.railway.app/reading-demo). The example shows larger text, more line spacing and stronger contrast.
+
+The Chrome extension uses your own Anthropic API key. Anthropic bills AI usage.
+
 **[Install WebSkins from the Chrome Web Store](https://chromewebstore.google.com/detail/webskins/fdjggaobnbpmajhobbcedeonbgmolala)**
 
-Add your own Anthropic API key in Settings, then open the extension on a site. Try “Make this page easier to read with larger text and more contrast” and choose **Generate Skin**. Anthropic bills API use.
+Add the key in Settings, then open the extension on a site. Try “Make this page easier to read with larger text and more contrast” and choose **Generate Skin**.
 
 ## Development status
 
@@ -32,7 +36,7 @@ The existing owner upload action now has a separate1.0.6 replacement candidate d
 
 ## Public website analytics
 
-The existing API serves an owned website at `/`, plus the version-specific `/privacy` document. Only the owned landing page may load optional Google Analytics, Mixpanel and Betterloop, after a local device choice; browser privacy signals override it. The extension, community API, installed dist/ZIP and candidate package are unchanged. Set optional `GA_ID`, `MIXPANEL_TOKEN` and `BETTERLOOP_KEY` public identifiers on the existing `webskins-api` service; unset identifiers stay disabled. `/analytics-config.json` exposes only those public browser identifiers. No new hosting, API secrets or browser permissions are needed.
+The existing API serves an owned website at `/` and `/reading-demo`, plus the version-specific `/privacy` document. The homepage and reading demo offer optional Google Analytics, Mixpanel and Betterloop after a local device choice. Browser privacy signals override it. The extension, community API, installed dist/ZIP and candidate package are unchanged. Set optional `GA_ID`, `MIXPANEL_TOKEN` and `BETTERLOOP_KEY` public identifiers on the existing `webskins-api` service; unset identifiers stay disabled. `/analytics-config.json` exposes only those public browser identifiers. No new hosting, API secrets or browser permissions are needed.
 
 ### Railway compatibility
 

@@ -26,6 +26,17 @@ test('owned website assets and analytics configuration preserve API and extensio
     for (const asset of ['/analytics.js', '/analytics.css', '/website.css']) assert.equal((await fetch(base + asset)).status, 200);
     const homepage = 'https://webskins-api-production.up.railway.app/';
     assert.ok(html.includes('<link rel="canonical" href="' + homepage + '">'));
+    assert.match(html, /href="\/reading-demo"/);
+    const demo = await fetch(base + '/reading-demo');
+    assert.equal(demo.status, 200);
+    assert.match(demo.headers.get('content-security-policy'), /object-src 'none'/);
+    const demoHtml = await demo.text();
+    assert.ok(demoHtml.includes('<link rel="canonical" href="' + homepage + 'reading-demo">'));
+    assert.match(demoHtml, /src="\/analytics.js"/);
+    assert.match(demoHtml, /Anthropic API key[\s\S]+Anthropic bills AI generation[\s\S]+href="https:\/\/chromewebstore\.google\.com\/detail\/webskins\/fdjggaobnbpmajhobbcedeonbgmolala"/);
+    const directoryDemo = await fetch(base + '/reading-demo/chrome-directory');
+    assert.equal(directoryDemo.status, 200);
+    assert.equal(await directoryDemo.text(), demoHtml);
     const robots = await fetch(base + '/robots.txt');
     assert.equal(robots.status, 200);
     assert.match(robots.headers.get('content-type'), /^text\/plain(?:;|$)/);
@@ -34,7 +45,7 @@ test('owned website assets and analytics configuration preserve API and extensio
     assert.equal(sitemap.status, 200);
     assert.match(sitemap.headers.get('content-type'), /^(?:application|text)\/xml(?:;|$)/);
     const sitemapUrls = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-    assert.deepEqual(sitemapUrls, [homepage]);
+    assert.deepEqual(sitemapUrls, [homepage, homepage + 'reading-demo']);
     const verification = await fetch(base + '/google3bba36e3f96163a7.html', {redirect: 'manual'});
     assert.equal(verification.status, 200);
     assert.match(verification.headers.get('content-type'), /^text\/html(?:;|$)/);
