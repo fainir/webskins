@@ -80,6 +80,14 @@ try {
     await fs.mkdir(shots, { recursive: true }); await page.screenshot({ path: path.join(shots, `public-${width}.png`) });
     await page.getByRole('button', { name: 'Close', exact: true }).click();
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'portfolio-analytics-open'); checks++;
+    if (target === '/reading-demo') {
+      await page.keyboard.press('Enter');
+      await page.getByRole('dialog', { name: 'Optional website analytics' }).waitFor();
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('href')), '#try-reading-style');
+      checks++;
+    }
     await page.reload(); await page.getByRole('button', { name: 'Analytics choices' }).waitFor();
     assert.equal(test.requests.length, after, 'Withdrawal survives reload'); checks++;
     assert.deepEqual(test.errors, []); await test.context.close();

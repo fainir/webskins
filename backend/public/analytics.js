@@ -14,7 +14,7 @@
   const page = () => ({ page_location: location.origin + location.pathname, page_title: APP.name, page_referrer: '' });
   let config = {}, configReady = false, generation = 0, active = false, gaStarted = false, betterloopStarted = false, device = '';
   const requests = new Set();
-  let dialog, status, trigger, gaScript, betterloopScript;
+  let dialog, status, gaScript, betterloopScript;
   const removeIdentifiers = () => {
     device = '';
     try { localStorage.removeItem(APP.key + ':device'); } catch { /* Remains off in memory. */ }
@@ -116,11 +116,13 @@
     dialog = document.createElement('dialog'); dialog.id = 'portfolio-analytics-dialog'; dialog.setAttribute('aria-labelledby', 'portfolio-analytics-heading');
     dialog.innerHTML = '<h2 id="portfolio-analytics-heading">Optional website analytics</h2><p>With your permission, Google Analytics, Mixpanel and Betterloop receive basic page and usage events to help improve this website. Analytics may use a random device identifier and cookies. We do not send your name, email, form values, prompts, designs, private work or full links. Advertising features, session replay and text capture are off.</p><p data-analytics-status role="status"></p><div class="analytics-actions"><button type="button" data-analytics-off>Keep analytics off</button><button type="button" data-analytics-allow>Allow analytics</button><button type="button" data-analytics-close>Close</button></div>';
     document.body.appendChild(dialog); status = dialog.querySelector('[data-analytics-status]');
-    open.addEventListener('click', () => { trigger = document.activeElement; dialog.showModal(); dialog.querySelector('[data-analytics-off]').focus(); });
+    open.addEventListener('click', () => { dialog.showModal(); dialog.querySelector('[data-analytics-off]').focus(); });
     dialog.querySelector('[data-analytics-off]').addEventListener('click', () => choose(false));
     dialog.querySelector('[data-analytics-allow]').addEventListener('click', () => choose(true));
     dialog.querySelector('[data-analytics-close]').addEventListener('click', () => dialog.close());
-    dialog.addEventListener('close', () => trigger?.isConnected && trigger.focus());
+    dialog.addEventListener('close', () => {
+      if (document.activeElement === document.body || dialog.contains(document.activeElement)) open.focus();
+    });
     document.addEventListener('click', event => {
       const target = event.target instanceof Element ? event.target.closest('[data-analytics-event]') : null;
       if (!target || target.closest('form,[data-private],[data-analytics-private]')) return;
