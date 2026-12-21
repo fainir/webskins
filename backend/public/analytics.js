@@ -1,7 +1,7 @@
 // Optional website analytics. Only public, explicitly listed pages are measured.
 (() => {
   'use strict';
-  const APP = { name: "WebSkins website", key: "webskins.website.analytics.v1", paths: ["/", "/reading-demo"], events: ["store_opened", "privacy_opened"] };
+  const APP = { name: "WebSkins website", key: "webskins.website.analytics.v1", paths: ["/", "/reading-demo", "/reading-demo/chrome-directory"], events: ["store_opened", "privacy_opened"] };
   if (window.PortfolioAnalytics || !APP.paths.includes(location.pathname)) return;
   const CONFIG_URL = '/analytics-config.json';
   const choiceEvent = APP.key + ':changed';

@@ -34,6 +34,9 @@ test('owned website assets and analytics configuration preserve API and extensio
     assert.ok(demoHtml.includes('<link rel="canonical" href="' + homepage + 'reading-demo">'));
     assert.match(demoHtml, /src="\/analytics.js"/);
     assert.match(demoHtml, /Anthropic API key[\s\S]+Anthropic bills AI generation[\s\S]+href="https:\/\/chromewebstore\.google\.com\/detail\/webskins\/fdjggaobnbpmajhobbcedeonbgmolala"/);
+    const directoryDemo = await fetch(base + '/reading-demo/chrome-directory');
+    assert.equal(directoryDemo.status, 200);
+    assert.equal(await directoryDemo.text(), demoHtml);
     const robots = await fetch(base + '/robots.txt');
     assert.equal(robots.status, 200);
     assert.match(robots.headers.get('content-type'), /^text\/plain(?:;|$)/);
